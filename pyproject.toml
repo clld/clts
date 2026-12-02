@@ -38,6 +38,7 @@ Homepage = "https://github.com/clld/clts"
 
 [project.optional-dependencies]
 initdb = [
+    "cldfzenodo>=3.3.0",
     "clld[initdb]",
     "pyclts",
 ]

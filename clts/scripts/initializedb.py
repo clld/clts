@@ -9,6 +9,7 @@ from clld.lib.bibtex import Database
 from clts import models
 
 from pyclts.api import CLTS
+from clldutils.jsonlib import load
 from clldutils.misc import slug
 from clldutils.apilib import assert_release
 
@@ -17,8 +18,8 @@ from clts.datatables import LEGEND
 
 def main(args):  # pragma: no cover
     data = Data()
-    clts_repos = CLTS(args.clts)
-    version = args.clts_version
+    clts_repos = CLTS(args.cldf.directory)
+    version = load(args.cldf.directory / '.zenodo_metadata.json')['version'].lstrip('v')
 
     for rec in Database.from_file(args.cldf.bibpath, lowercase=True):
         data.add(common.Source, rec.id, _obj=bibtex2source(rec))
