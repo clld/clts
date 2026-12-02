@@ -25,7 +25,7 @@ def main(args):  # pragma: no cover
     with TemporaryDirectory() as tmp:
         clean_bib = []
         for line in args.cldf.bibpath.read_text(encoding='utf8').split('\n'):
-            if not line.startswith('@Comment'):
+            if not line.startswith('@Comment') and not line.startswith('% Encoding'):
                 clean_bib.append(line)
         tmp.joinpath('tmp.bib').write_text('\n'.join(clean_bib), encoding='utf8')
         for rec in Database.from_file(tmp / 'tmp.bib', lowercase=True):
