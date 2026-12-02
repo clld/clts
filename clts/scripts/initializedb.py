@@ -19,7 +19,6 @@ def main(args):  # pragma: no cover
     data = Data()
     clts_repos = Path(__file__).parent.parent.parent.parent.resolve() / 'clts-data'
     clts_repos = CLTS(clts_repos)
-    print(clts_repos.repos)
     version = assert_release(clts_repos.repos)
 
     for rec in Database.from_file(args.cldf.bibpath, lowercase=True):
@@ -137,7 +136,7 @@ def main(args):  # pragma: no cover
                 id=key,
                 name=line['GRAPHEME'],
                 description=line['NAME'],
-                url=line['URL'].unsplit() if line['URL'] else None,
+                url=line['URL'] if line['URL'] else None,
                 audio=sound_url_template.expand(line) if line['SOUND'] else None,
                 image=image_url_template.expand(line) if line['IMAGE'] else None,
                 valueset=vs
