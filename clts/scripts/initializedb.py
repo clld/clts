@@ -12,6 +12,7 @@ from pyclts.api import CLTS
 from clldutils.jsonlib import load
 from clldutils.misc import slug
 from clldutils.apilib import assert_release
+from clldutils.path import TemporaryDirectory
 
 from clts.datatables import LEGEND
 
@@ -21,8 +22,14 @@ def main(args):  # pragma: no cover
     clts_repos = CLTS(args.cldf.directory)
     version = load(args.cldf.directory / '.zenodo_metadata.json')['version'].lstrip('v')
 
-    for rec in Database.from_file(args.cldf.bibpath, lowercase=True):
-        data.add(common.Source, rec.id, _obj=bibtex2source(rec))
+    with TemporaryDirectory() as tmp:
+        clean_bib = []
+        for line in args.cldf.bibpath.read_text(encoding='utf8').split('\n'):
+            if not line.startswith('@Comment'):
+                clean_bib.append(line)
+        tmp.joinpath('tmp.bib').write_text('\n'.join(clean_bib), encoding='utf8')
+        for rec in Database.from_file(tmp / 'tmp.bib', lowercase=True):
+            data.add(common.Source, rec.id, _obj=bibtex2source(rec))
 
     dataset = common.Dataset(
         id='clts',
