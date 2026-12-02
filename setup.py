@@ -20,7 +20,7 @@ setup(
     zip_safe=False,
     install_requires=[
         "purl",
-        "clld>=10",
+        "clld<13",
         "clldmpg>=4.2",
         "clldutils>=3.5",
         'markdown',
