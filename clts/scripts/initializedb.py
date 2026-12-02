@@ -1,6 +1,7 @@
 from pathlib import Path
 
-from sqlalchemy.orm import joinedload, aliased
+from sqlalchemy import text
+from sqlalchemy.orm import joinedload
 from clld.cliutil import Data, bibtex2source
 from clld.db.meta import DBSession
 from clld.db.models import common
@@ -155,19 +156,21 @@ def prime_cache(args):  # pragma: no cover
     This procedure should be separate from the db initialization, because
     it will have to be run periodiucally whenever data has been updated.
     """
-    q = DBSession.query(models.Transcription) \
-        .join(common.ValueSet, common.ValueSet.contribution_pk == models.Transcription.pk) \
-        .join(common.Value, common.Value.valueset_pk == common.ValueSet.pk) \
-        .join(aliased(models.Grapheme, flat=True), models.Grapheme.pk == common.Value.pk)
-
-    for t in q.filter(models.Grapheme.audio != None):
-        t.with_audio = True
-
-    for t in q.filter(models.Grapheme.image != None):
-        t.with_image = True
-
-    for t in q.filter(models.Grapheme.url != None):
-        t.with_url = True
+    features = {}
+    for f in ['audio', 'image', 'url']:
+        features[f] = [r[0] for r in DBSession.execute(text(
+            """select distinct vs.contribution_pk
+               from valueset as vs,
+                    value as v,
+                    grapheme as g
+               where g.pk = v.pk
+                 and v.valueset_pk = vs.pk
+                 and g.{} is not null""".format(f)
+        ))]
+    for t in DBSession.query(models.Transcription):
+        for f, pks in features.items():
+            if t.pk in pks:
+                setattr(t, f'with_{f}', True)
 
     for p in DBSession.query(common.Parameter) \
             .options(joinedload(common.Parameter.valuesets).joinedload(common.ValueSet.values)):
