@@ -1,5 +1,6 @@
+import urllib.parse
+
 from sqlalchemy.orm import joinedload
-from purl import URL
 
 from clld.web.datatables.base import Col, LinkCol, DetailsRowLinkCol, DataTable
 from clld.web.datatables.contribution import Contributions
@@ -77,7 +78,7 @@ class URLCol(Col):
 
     def format(self, item):
         if item.url:
-            return external_link(item.url, label=URL(item.url).host())
+            return external_link(item.url, label=urllib.parse.urlparse(item.url).netloc)
 
 
 class SoundSegmentGraphemeCol(LinkCol):

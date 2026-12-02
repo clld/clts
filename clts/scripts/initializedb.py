@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from sqlalchemy.orm import joinedload
+from sqlalchemy.orm import joinedload, aliased
 from clld.cliutil import Data, bibtex2source
 from clld.db.meta import DBSession
 from clld.db.models import common
@@ -17,9 +17,8 @@ from clts.datatables import LEGEND
 
 def main(args):  # pragma: no cover
     data = Data()
-    clts_repos = Path(__file__).parent.parent.parent.parent.resolve() / 'clts-data'
-    clts_repos = CLTS(clts_repos)
-    version = assert_release(clts_repos.repos)
+    clts_repos = CLTS(args.clts)
+    version = args.clts_version
 
     for rec in Database.from_file(args.cldf.bibpath, lowercase=True):
         data.add(common.Source, rec.id, _obj=bibtex2source(rec))
@@ -106,7 +105,7 @@ def main(args):  # pragma: no cover
             datatype=getattr(models.Datatype, line['TYPE'])
         )
         for ref in line.get('REFS', []):
-            common.ContributionReference(source=data['Source'][ref], contribution=c)
+            DBSession.add(common.ContributionReference(source=data['Source'][ref], contribution=c))
 
     sound_url_template = args.cldf['data/graphemes.tsv', 'SOUND'].valueUrl
     image_url_template = args.cldf['data/graphemes.tsv', 'IMAGE'].valueUrl
@@ -151,7 +150,7 @@ def prime_cache(args):  # pragma: no cover
     q = DBSession.query(models.Transcription) \
         .join(common.ValueSet, common.ValueSet.contribution_pk == models.Transcription.pk) \
         .join(common.Value, common.Value.valueset_pk == common.ValueSet.pk) \
-        .join(models.Grapheme, models.Grapheme.pk == common.Value.pk)
+        .join(aliased(models.Grapheme, flat=True), models.Grapheme.pk == common.Value.pk)
 
     for t in q.filter(models.Grapheme.audio != None):
         t.with_audio = True

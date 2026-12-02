@@ -9,7 +9,7 @@ pip install -e .[test]
 
 Load the data from cldf-clts/clts:
 ```shell
-clld initdb development.ini --cldf ../clts-data/cldf-metadata.json
+clld initdb development.ini --cldf ../clts-data/cldf-metadata.json --clts ../clts-data --clts-version v2.3.1
 ```
 Adapt the citation on the landing page.
 Run the tests `pytest`.
