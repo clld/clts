@@ -21,6 +21,7 @@ setup(
     install_requires=[
         "purl",
         "clld<13",
+        "psycopg2",
         "clldmpg>=4.2",
         "clldutils>=3.5",
         'markdown',
